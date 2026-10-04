@@ -77,21 +77,26 @@ class ScraperService
     // OGP情報取得
     private function getMetaContent(string $html, string $property): string
     {
-        // property → content の順
-        preg_match(
-            '/<meta[^>]+property=["\']' . preg_quote($property, '/') . '["\'][^>]+content=["\'](.*?)["\']/si',
-            $html, $m1
-        );
+        // <meta ...> タグを1個ずつ抽出(タグの境界'>'を越えてマッチしないので安全)
+        if (!preg_match_all('/<meta\b[^>]*>/si', $html, $tags)) {
+            return '';
+        }
 
-        // content → property の順（逆パターン）
-        preg_match(
-            '/<meta[^>]+content=["\'](.*?)["\'"][^>]+property=["\']' . preg_quote($property, '/') . '["\'][^>]*/si',
-            $html, $m2
-        );
+        foreach ($tags[0] as $tag) {
+            // このタグの property 属性を取得(開きクォートと同じ種類での閉じを \1 で保証)
+            if (!preg_match('/\bproperty\s*=\s*(["\'])(.*?)\1/si', $tag, $propMatch)) {
+                continue;
+            }
+            if ($propMatch[2] !== $property) {
+                continue;
+            }
 
-        $result = $m1[1] ?? $m2[1] ?? '';
+            // 同じタグ内の content 属性を取得(属性の順序は問わない)
+            if (preg_match('/\bcontent\s*=\s*(["\'])(.*?)\1/si', $tag, $contentMatch)) {
+                return html_entity_decode($contentMatch[2], ENT_QUOTES, 'UTF-8');
+            }
+        }
 
-        // HTMLエンティティをデコード（&amp; → & など）
-        return html_entity_decode($result, ENT_QUOTES, 'UTF-8');
+        return '';
     }
 }
