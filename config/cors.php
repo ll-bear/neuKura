@@ -15,7 +15,6 @@ return [
     |
     */
 
-    /*
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
 
     'allowed_methods' => ['*'],
@@ -32,11 +31,11 @@ return [
 
     'supports_credentials' => false,
 
-    */
 
 
     // 'api/*' だと全APIが対象になってしまうため、拡張機能/Shortcutsが叩く
     // credentials系エンドポイントのみに絞る
+    /*
     'paths' => ['api/*'],
 
     'allowed_methods' => ['GET', 'POST'],
@@ -52,5 +51,6 @@ return [
     'max_age' => 0,
 
     'supports_credentials' => false,
+    */
 
 ];

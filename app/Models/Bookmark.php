@@ -24,22 +24,4 @@ class Bookmark extends Model
     {
         return $this->belongsTo(User::class);
     }
-
-    /**
-     * このブックマークに紐づく認証情報(複数可)
-     */
-    public function credentials(): HasMany
-    {
-        return $this->hasMany(Credential::class);
-    }
-
-    /**
-     * URLからホスト名を動的に算出するアクセサ
-     */
-    protected function domain(): Attribute
-    {
-        return Attribute::get(
-            fn () => parse_url($this->url, PHP_URL_HOST)
-        );
-    }
 }
